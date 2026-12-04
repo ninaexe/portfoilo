@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050203" />
+    <meta name="description" content="Nina — portfolio. Code, circuits and red light." />
+    <title>NINA.EXE</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Pirata+One&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="is-booting">
+    <a class="skip-content" href="#main">skip to content</a>
+
+    <!-- ========== BACKGROUND LAYERS ========== -->
+    <div class="bg" aria-hidden="true">
+      <canvas id="topo-dim"></canvas>
+      <canvas id="topo-lit"></canvas>
+      <svg id="circuit" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="bg-vignette"></div>
+      <div class="bg-scanlines"></div>
+    </div>
+
+    <!-- shared chrome-sigil symbol -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3a0008" />
+          <stop offset=".18" stop-color="#ff1f35" />
+          <stop offset=".3" stop-color="#ffd6da" />
+          <stop offset=".38" stop-color="#ff2b40" />
+          <stop offset=".55" stop-color="#7a0010" />
+          <stop offset=".7" stop-color="#ff3347" />
+          <stop offset=".78" stop-color="#ffb3bb" />
+          <stop offset=".86" stop-color="#d1001d" />
+          <stop offset="1" stop-color="#2a0005" />
+        </linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <g id="sigil-half">
+          <path d="M103 58 Q150 66 172 14 Q156 56 103 48 Z" />
+          <path d="M104 118 Q172 116 188 196 Q160 140 104 131 Z" />
+          <path d="M118 150 Q146 106 130 76 Q156 112 124 158 Z" />
+          <path d="M104 206 Q146 236 132 298 Q126 244 104 220 Z" />
+          <path d="M104 302 Q154 300 164 364 Q142 322 104 314 Z" />
+          <path d="M140 196 Q178 214 196 260 Q170 228 136 210 Z" />
+          <path d="M112 86 Q130 92 140 70 Q132 98 110 96 Z" />
+        </g>
+        <symbol id="sigil" viewBox="0 0 200 400">
+          <g fill="url(#chrome)">
+            <path d="M100 0 L107 200 L100 400 L93 200 Z" />
+            <use href="#sigil-half" />
+            <use href="#sigil-half" transform="translate(200 0) scale(-1 1)" />
+            <circle cx="100" cy="200" r="17" fill="none" stroke="url(#chrome)" stroke-width="5" />
+            <circle cx="100" cy="200" r="5" />
+          </g>
+        </symbol>
+        <!-- dagger: point up, asymmetric fang blade, hooked guard, rose gem -->
+        <linearGradient id="blade-silver" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5a3036" />
+          <stop offset=".35" stop-color="#e9dcdf" />
+          <stop offset=".5" stop-color="#ffffff" />
+          <stop offset=".72" stop-color="#b9a3a7" />
+          <stop offset="1" stop-color="#4a1a20" />
+        </linearGradient>
+        <linearGradient id="blade-core" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff6676" />
+          <stop offset=".45" stop-color="#e0001f" />
+          <stop offset=".7" stop-color="#ff3347" />
+          <stop offset="1" stop-color="#5c0010" />
+        </linearGradient>
+        <radialGradient id="gem" cx=".4" cy=".35" r=".7">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset=".3" stop-color="#ff4d5c" />
+          <stop offset="1" stop-color="#5c0010" />
+        </radialGradient>
+        <symbol id="dagger" viewBox="0 0 200 400">
+          <!-- blade -->
+          <path d="M74 6 Q62 96 84 234 L118 234 Q130 150 110 82 Q96 34 74 6 Z" fill="url(#blade-silver)" />
+          <path d="M80 44 Q76 140 92 230 L110 230 Q118 150 98 78 Q90 56 80 44 Z" fill="url(#blade-core)" />
+          <path d="M82 60 Q82 150 96 228" stroke="#ffd6da" stroke-width="1.6" fill="none" opacity=".8" />
+          <g fill="url(#chrome)">
+            <!-- guard: swept horn up-left -->
+            <path d="M86 232 Q52 220 40 170 Q62 210 94 222 Z" />
+            <!-- guard: big hook sweeping down along the grip -->
+            <path d="M112 238 Q166 246 164 300 Q162 344 124 362 Q150 332 148 300 Q146 262 108 256 Z" />
+            <!-- guard: small lower thorn -->
+            <path d="M88 254 Q66 262 58 288 Q76 270 94 264 Z" />
+            <!-- guard bar -->
+            <path d="M80 230 L122 230 L126 244 L118 258 L82 258 L76 244 Z" />
+            <!-- grip -->
+            <rect x="93" y="258" width="14" height="92" fill="#2a0508" stroke="url(#chrome)" stroke-width="1.5" />
+            <path d="M93 266 L107 274 M93 278 L107 286 M93 290 L107 298 M93 302 L107 310 M93 314 L107 322 M93 326 L107 334 M93 338 L107 346"
+                  stroke="url(#chrome)" stroke-width="3" fill="none" />
+            <!-- collar + arrowhead pommel -->
+            <path d="M90 350 L110 350 L105 362 L95 362 Z" />
+            <path d="M100 398 L116 360 L100 368 L84 360 Z" />
+            <!-- rose medallion -->
+            <circle cx="100" cy="244" r="15" fill="#1a0306" stroke="url(#chrome)" stroke-width="4" />
+          </g>
+          <circle cx="100" cy="244" r="9" fill="url(#gem)" />
+          <path d="M100 238 Q106 242 102 248 Q96 250 95 244 Q96 239 100 238 M97 241 Q103 240 104 245" stroke="#5c0010" stroke-width="1.3" fill="none" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- ========== LOADER (game-style boot) ========== -->
+    <div class="loader" id="loader" role="dialog" aria-label="Loading nina.exe">
+      <svg class="loader-traces" id="loader-traces" aria-hidden="true"></svg>
+      <svg class="loader-sigil loader-daggers" viewBox="0 0 400 400" aria-hidden="true">
+        <use href="#dagger" x="100" y="0" width="200" height="400" transform="rotate(-38 200 200)" />
+        <use href="#dagger" x="100" y="0" width="200" height="400" transform="translate(400 0) scale(-1 1) rotate(-38 200 200)" />
+      </svg>
+      <button class="loader-skip" id="loader-skip" type="button">skip ›</button>
+
+      <div class="loader-core" id="loader-core">
+        <div class="chip" id="chip">
+          <div class="chip-pins" id="chip-pins" aria-hidden="true"></div>
+          <svg class="chip-sigil" viewBox="0 0 200 400" aria-hidden="true"><use href="#dagger" /></svg>
+        </div>
+        <div class="loader-readout" id="loader-readout">
+          <span class="loader-label">LOADING</span>
+          <span class="loader-pct" id="loader-pct">000</span>
+        </div>
+        <div class="loader-ready" id="loader-ready">
+          <h1 class="loader-title glitch" data-text="NINA.EXE">NINA.EXE</h1>
+          <p class="press-start">[ press any key ]</p>
+        </div>
+      </div>
+
+      <p class="loader-asset" id="loader-asset" aria-hidden="true"></p>
+      <p class="loader-tip" id="loader-tip"></p>
+    </div>
+
+    <!-- ========== SITE ========== -->
+    <header class="site-navbar" id="navbar">
+      <a href="#top" class="site-logo"><span class="logo-mark">✦</span> nina<span class="accent">.exe</span></a>
+      <nav aria-label="Sections"><ul class="site-nav-links" id="nav-links"></ul></nav>
+      <span class="nav-status"><span class="led"></span> online</span>
+    </header>
+
+    <main id="main" class="portfolio-main">
+      <!-- HERO -->
+      <section class="hero-section" id="top">
+        <div class="hero-information">
+          <p class="eyebrow">PS C:\Users\visitor&gt; whoami</p>
+          <h1 class="hero-title glitch" data-text="NINA">NINA</h1>
+          <p class="hero-role" id="hero-role"></p>
+          <p class="hero-description" id="hero-description"></p>
+          <ul class="hero-interests" id="hero-interests"></ul>
+          <div class="hero-buttons">
+            <a class="hero-button hero-button-primary" href="#projects">[ view projects ]</a>
+            <a class="hero-button" href="#contact">[ contact ]</a>
+          </div>
+        </div>
+        <div class="hero-portrait-area">
+          <div class="hero-portrait" id="hero-portrait">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <svg class="hero-sigil hero-dagger" viewBox="0 0 200 400" aria-hidden="true"><use href="#dagger" /></svg>
+            <div class="portrait-label">
+              <span>// signal_trace.sys</span>
+              <span class="blink-red">● REC</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true"><span></span><svg viewBox="0 0 200 400"><use href="#dagger" /></svg><span></span></div>
+
+      <!-- PROJECTS -->
+      <section class="content-section" id="projects" aria-labelledby="projects-h">
+        <p class="eyebrow">[01] / projects</p>
+        <h2 class="section-heading glitch" id="projects-h" data-text="Projects">Projects</h2>
+        <p class="section-intro">Things I built, broke, and rebuilt.</p>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="content-section about-section" id="about" aria-labelledby="about-h">
+        <p class="eyebrow">[02] / about</p>
+        <h2 class="section-heading glitch" id="about-h" data-text="About">About</h2>
+        <div class="about-grid">
+          <div class="about-copy" id="about-copy"></div>
+          <pre class="about-terminal" id="about-terminal"></pre>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="content-section" id="skills" aria-labelledby="skills-h">
+        <p class="eyebrow">[03] / skills</p>
+        <h2 class="section-heading glitch" id="skills-h" data-text="Skills">Skills</h2>
+        <div class="skills-grid" id="skills-grid"></div>
+      </section>
+
+      <!-- CERTIFICATIONS -->
+      <section class="content-section" id="certifications" aria-labelledby="cert-h">
+        <p class="eyebrow">[04] / certifications</p>
+        <h2 class="section-heading glitch" id="cert-h" data-text="Certifications">Certifications</h2>
+        <ol class="certification-log" id="cert-log"></ol>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="content-section contact-section" id="contact" aria-labelledby="contact-h">
+        <p class="eyebrow">[05] / contact</p>
+        <h2 class="section-heading glitch" id="contact-h" data-text="Contact">Contact</h2>
+        <p class="section-intro">Open a connection. I usually answer faster than my code compiles.</p>
+        <ul class="contact-links" id="contact-links"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>© <span id="year"></span> NINA.EXE</span>
+      <span>process exited with code 0<span class="cursor">_</span></span>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
